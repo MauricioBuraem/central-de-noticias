@@ -9,7 +9,8 @@ interface Props {
 const { size = "box" } = Astro.props;
 const dims = { leader: "min(100%, 728px)", box: "300px", inline: "min(100%, 336px)" }[size];
 const h = { leader: "clamp(90px, 22vw, 110px)", box: "250px", inline: "280px" }[size];
-const words = ["medo", "procrastinação", "desânimo", "desculpas", "fracasso"];
+// [word, size factor]: long words shrink so they never run into the photo or the button.
+const words: [string, number][] = [["medo", 1.25], ["procrastinação", 0.7], ["desânimo", 1], ["desculpas", 0.96], ["fracasso", 1]];
 ---
 <div class="ad-wrap">
   <span class="ad-label">Publicidade</span>
@@ -27,10 +28,10 @@ const words = ["medo", "procrastinação", "desânimo", "desculpas", "fracasso"]
         <img class="pf-logo" src="/ads/pontofinal/logo.webp" width="520" height="218" alt="O Ponto Final – Imersão" loading="lazy" decoding="async" />
         <span class="pf-txt" aria-hidden="true">
           <span class="pf-k">Ponto final no</span>
-          <span class="pf-rot">{words.map((w, i) => <b style={`animation-delay:${i * 3}s`}>{w}</b>)}</span>
+          <span class="pf-rot">{words.map(([w, s], i) => <b style={`--s:${s};animation-delay:${i * 3}s`}>{w}</b>)}</span>
         </span>
-        <span class="pf-meta">Imersão de 4h · 12 de dezembro · 16h</span>
-        <span class="pf-cta">Garantir minha vaga <i aria-hidden="true">→</i></span>
+        <span class="pf-meta"><span>Imersão de 4h</span><span>12 de dezembro · 16h</span></span>
+        <span class="pf-cta">Garantir <span class="pf-opt">minha </span>vaga <i aria-hidden="true">→</i></span>
       </span>
     </a>
   ) : (
@@ -51,6 +52,7 @@ const words = ["medo", "procrastinação", "desânimo", "desculpas", "fracasso"]
   .pf {
     --ouro: #cf9d35;
     --ouro-claro: #f2c75a;
+    --f: 8.2cqw; /* base size of the rotating word; each word scales it by --s */
     position: relative;
     display: block;
     overflow: hidden;
@@ -68,30 +70,30 @@ const words = ["medo", "procrastinação", "desânimo", "desculpas", "fracasso"]
   }
   .pf-marco {
     position: absolute;
-    right: -6px;
+    right: -10px;
     bottom: 0;
-    height: 86%;
+    height: 80%;
     width: auto;
     pointer-events: none;
   }
+  /* box / inline: logo, word, details and button spread evenly top to bottom */
   .pf-in {
     position: relative;
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: 6px;
+    justify-content: space-between;
     height: 100%;
-    padding: 12px 0 12px 14px;
-    max-width: 62%;
+    padding: 14px 0 14px 16px;
+    max-width: 66%;
   }
   .pf-logo {
-    width: 104px;
+    width: 108px;
     height: auto;
   }
   .pf-txt {
     display: grid;
-    gap: 1px;
-    margin-top: 2px;
+    gap: 3px;
   }
   .pf-k {
     font: 500 0.68rem/1 var(--display);
@@ -102,8 +104,8 @@ const words = ["medo", "procrastinação", "desânimo", "desculpas", "fracasso"]
   .pf-rot {
     position: relative;
     display: block;
-    height: 1.15em;
-    font: 700 1.6rem/1.15 var(--display);
+    height: calc(var(--f) * 1.25);
+    font: 700 var(--f) / 1 var(--display);
     text-transform: uppercase;
     color: var(--ouro-claro);
     white-space: nowrap;
@@ -112,7 +114,9 @@ const words = ["medo", "procrastinação", "desânimo", "desculpas", "fracasso"]
     position: absolute;
     left: 0;
     top: 0;
+    font-size: calc(var(--f) * var(--s));
     font-weight: 700;
+    line-height: 1;
     opacity: 0;
     animation: pf-troca 15s infinite;
   }
@@ -125,21 +129,23 @@ const words = ["medo", "procrastinação", "desânimo", "desculpas", "fracasso"]
     20%, 100% { opacity: 0; transform: translateY(-40%); }
   }
   .pf-meta {
-    font: 500 0.68rem/1.25 var(--ui);
+    display: grid;
+    gap: 2px;
+    font: 500 0.72rem/1.2 var(--ui);
     color: #cfc7b4;
   }
   .pf-cta {
-    margin-top: auto;
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 7px 11px;
+    padding: 8px 13px;
     border-radius: 999px;
     background: linear-gradient(180deg, var(--ouro-claro), var(--ouro));
     color: #141006;
-    font: 700 0.72rem/1 var(--display);
+    font: 700 0.76rem/1 var(--display);
     letter-spacing: 0.06em;
     text-transform: uppercase;
+    white-space: nowrap;
     animation: pf-pulso 2.6s ease-in-out infinite;
   }
   .pf-cta i {
@@ -159,36 +165,37 @@ const words = ["medo", "procrastinação", "desânimo", "desculpas", "fracasso"]
     50% { box-shadow: 0 0 0 5px rgba(242, 199, 90, 0.28); }
   }
 
-  /* inline 336x280: a bit more room */
-  .pf-inline .pf-logo { width: 120px; }
-  .pf-inline .pf-rot { font-size: 1.85rem; }
-  .pf-inline .pf-in { gap: 8px; padding: 14px 0 14px 16px; }
-  .pf-inline .pf-meta { font-size: 0.72rem; }
-  .pf-inline .pf-cta { font-size: 0.78rem; padding: 8px 13px; }
+  .pf-inline .pf-logo { width: 122px; }
+  .pf-inline .pf-in { padding: 16px 0 16px 18px; }
+  .pf-inline .pf-meta { font-size: 0.78rem; }
+  .pf-inline .pf-cta { font-size: 0.8rem; }
 
-  /* leader 728x~100: one row */
+  /* leader (728 x ~100): one row, no details line, evenly spread */
+  .pf-leader { --f: 1.8rem; }
   .pf-leader .pf-marco { height: 112%; right: 0; bottom: -8px; }
   .pf-leader .pf-in {
     flex-direction: row;
     align-items: center;
-    gap: 18px;
-    max-width: 82%;
-    padding: 8px 0 8px 18px;
+    justify-content: space-between;
+    gap: 16px;
+    max-width: 84%;
+    padding: 8px 20px 8px 22px;
   }
-  .pf-leader .pf-logo { width: 118px; flex: none; }
-  .pf-leader .pf-txt { margin: 0; }
-  .pf-leader .pf-rot { font-size: 1.7rem; }
+  .pf-leader .pf-logo { width: 122px; flex: none; }
+  .pf-leader .pf-txt { min-width: 11.5rem; }
   .pf-leader .pf-meta { display: none; }
-  .pf-leader .pf-cta { margin: 0 0 0 auto; flex: none; }
-  @container (min-width: 600px) {
-    .pf-leader .pf-meta { display: block; max-width: 11em; }
-  }
+  .pf-leader .pf-cta { flex: none; }
+
+  /* leader on phones: compact, button away from the edge */
   @container (max-width: 480px) {
-    .pf-leader .pf-in { gap: 10px; padding-left: 10px; max-width: 100%; }
-    .pf-leader .pf-logo { width: 74px; }
-    .pf-leader .pf-rot { font-size: 1.15rem; }
+    /* set on a descendant: a container's own query never matches the container itself */
+    .pf-leader .pf-txt { --f: 4.9cqw; }
+    .pf-leader .pf-in { gap: 12px; max-width: 100%; padding: 8px 18px 8px 12px; }
+    .pf-leader .pf-logo { width: 66px; }
+    .pf-leader .pf-txt { min-width: 0; }
     .pf-leader .pf-k { font-size: 0.56rem; }
-    .pf-leader .pf-cta { padding: 6px 9px; font-size: 0.62rem; }
+    .pf-leader .pf-cta { padding: 7px 10px; font-size: 0.66rem; }
+    .pf-leader .pf-opt { display: none; }
     .pf-leader .pf-marco { display: none; }
   }
 </style>
