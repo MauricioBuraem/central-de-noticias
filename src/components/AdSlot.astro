@@ -1,23 +1,194 @@
 ---
-// Advertising space. While a slot is unsold it promotes the "Anuncie" page.
+// Advertising space. While a slot is unsold it promotes the "Anuncie" page;
+// while a campaign is active (src/lib/ads.ts) it shows the campaign banner.
+import { campaign } from "../lib/ads";
+
 interface Props {
   size?: "leader" | "box" | "inline";
 }
 const { size = "box" } = Astro.props;
 const dims = { leader: "min(100%, 728px)", box: "300px", inline: "min(100%, 336px)" }[size];
 const h = { leader: "clamp(90px, 22vw, 110px)", box: "250px", inline: "280px" }[size];
+const words = ["medo", "procrastinação", "desânimo", "desculpas", "fracasso"];
 ---
 <div class="ad-wrap">
   <span class="ad-label">Publicidade</span>
-  <div class="ad" style={`width:${dims};height:${h}`}>
-    <a href="/anuncie/">
-      <strong>Sua marca aqui</strong>
-      <span>Fale com mais de 61 mil moradores da região</span>
+  {campaign ? (
+    <a
+      class={`pf pf-${size}`}
+      style={`width:${dims};height:${h}`}
+      href={campaign.href}
+      target="_blank"
+      rel="sponsored noopener"
+      aria-label={`Publicidade: ${campaign.name}, 12 de dezembro, às 16h, em Embu das Artes. Garanta sua vaga.`}
+    >
+      <img class="pf-marco" src="/ads/pontofinal/marco.webp" width="420" height="563" alt="" loading="lazy" decoding="async" />
+      <span class="pf-in">
+        <img class="pf-logo" src="/ads/pontofinal/logo.webp" width="520" height="218" alt="O Ponto Final – Imersão" loading="lazy" decoding="async" />
+        <span class="pf-txt" aria-hidden="true">
+          <span class="pf-k">Ponto final no</span>
+          <span class="pf-rot">{words.map((w, i) => <b style={`animation-delay:${i * 3}s`}>{w}</b>)}</span>
+        </span>
+        <span class="pf-meta">Imersão de 4h · 12 de dezembro · 16h</span>
+        <span class="pf-cta">Garantir minha vaga <i aria-hidden="true">→</i></span>
+      </span>
     </a>
-  </div>
+  ) : (
+    <div class="ad" style={`width:${dims};height:${h}`}>
+      <a href="/anuncie/">
+        <strong>Sua marca aqui</strong>
+        <span>Fale com mais de 61 mil moradores da região</span>
+      </a>
+    </div>
+  )}
 </div>
 <style>
   .ad-wrap {
     margin: 0 auto;
+  }
+
+  /* ---------- Campaign banner: O Ponto Final ---------- */
+  .pf {
+    --ouro: #cf9d35;
+    --ouro-claro: #f2c75a;
+    position: relative;
+    display: block;
+    overflow: hidden;
+    margin: 0 auto;
+    border-radius: var(--radius);
+    background:
+      radial-gradient(120% 90% at 88% 8%, rgba(207, 157, 53, 0.42), transparent 55%),
+      radial-gradient(90% 70% at 0% 100%, rgba(207, 157, 53, 0.16), transparent 60%),
+      #0a0a0a;
+    color: #fff;
+    text-decoration: none;
+    container-type: inline-size;
+    box-shadow: inset 0 0 0 1px rgba(207, 157, 53, 0.35);
+    -webkit-tap-highlight-color: transparent;
+  }
+  .pf-marco {
+    position: absolute;
+    right: -6px;
+    bottom: 0;
+    height: 86%;
+    width: auto;
+    pointer-events: none;
+  }
+  .pf-in {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    height: 100%;
+    padding: 12px 0 12px 14px;
+    max-width: 62%;
+  }
+  .pf-logo {
+    width: 104px;
+    height: auto;
+  }
+  .pf-txt {
+    display: grid;
+    gap: 1px;
+    margin-top: 2px;
+  }
+  .pf-k {
+    font: 500 0.68rem/1 var(--display);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #e9e2d2;
+  }
+  .pf-rot {
+    position: relative;
+    display: block;
+    height: 1.15em;
+    font: 700 1.6rem/1.15 var(--display);
+    text-transform: uppercase;
+    color: var(--ouro-claro);
+    white-space: nowrap;
+  }
+  .pf-rot b {
+    position: absolute;
+    left: 0;
+    top: 0;
+    font-weight: 700;
+    opacity: 0;
+    animation: pf-troca 15s infinite;
+  }
+  .pf-rot b:first-child {
+    opacity: 1;
+  }
+  @keyframes pf-troca {
+    0% { opacity: 0; transform: translateY(40%); }
+    3%, 17% { opacity: 1; transform: none; }
+    20%, 100% { opacity: 0; transform: translateY(-40%); }
+  }
+  .pf-meta {
+    font: 500 0.68rem/1.25 var(--ui);
+    color: #cfc7b4;
+  }
+  .pf-cta {
+    margin-top: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 11px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, var(--ouro-claro), var(--ouro));
+    color: #141006;
+    font: 700 0.72rem/1 var(--display);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    animation: pf-pulso 2.6s ease-in-out infinite;
+  }
+  .pf-cta i {
+    font-style: normal;
+    transition: transform 0.2s;
+  }
+  .pf:hover .pf-cta i,
+  .pf:focus-visible .pf-cta i {
+    transform: translateX(3px);
+  }
+  .pf:focus-visible {
+    outline: 3px solid var(--ouro-claro);
+    outline-offset: 2px;
+  }
+  @keyframes pf-pulso {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(242, 199, 90, 0); }
+    50% { box-shadow: 0 0 0 5px rgba(242, 199, 90, 0.28); }
+  }
+
+  /* inline 336x280: a bit more room */
+  .pf-inline .pf-logo { width: 120px; }
+  .pf-inline .pf-rot { font-size: 1.85rem; }
+  .pf-inline .pf-in { gap: 8px; padding: 14px 0 14px 16px; }
+  .pf-inline .pf-meta { font-size: 0.72rem; }
+  .pf-inline .pf-cta { font-size: 0.78rem; padding: 8px 13px; }
+
+  /* leader 728x~100: one row */
+  .pf-leader .pf-marco { height: 112%; right: 0; bottom: -8px; }
+  .pf-leader .pf-in {
+    flex-direction: row;
+    align-items: center;
+    gap: 18px;
+    max-width: 82%;
+    padding: 8px 0 8px 18px;
+  }
+  .pf-leader .pf-logo { width: 118px; flex: none; }
+  .pf-leader .pf-txt { margin: 0; }
+  .pf-leader .pf-rot { font-size: 1.7rem; }
+  .pf-leader .pf-meta { display: none; }
+  .pf-leader .pf-cta { margin: 0 0 0 auto; flex: none; }
+  @container (min-width: 600px) {
+    .pf-leader .pf-meta { display: block; max-width: 11em; }
+  }
+  @container (max-width: 480px) {
+    .pf-leader .pf-in { gap: 10px; padding-left: 10px; max-width: 100%; }
+    .pf-leader .pf-logo { width: 74px; }
+    .pf-leader .pf-rot { font-size: 1.15rem; }
+    .pf-leader .pf-k { font-size: 0.56rem; }
+    .pf-leader .pf-cta { padding: 6px 9px; font-size: 0.62rem; }
+    .pf-leader .pf-marco { display: none; }
   }
 </style>
