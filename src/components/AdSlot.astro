@@ -124,9 +124,10 @@ const words: [string, number][] = [["medo", 1.25], ["procrastinação", 0.7], ["
     opacity: 1;
   }
   @keyframes pf-troca {
-    0% { opacity: 0; transform: translateY(40%); }
+    /* enters from below, leaves by fading in place: it never travels into the line above */
+    0% { opacity: 0; transform: translateY(30%); }
     3%, 17% { opacity: 1; transform: none; }
-    20%, 100% { opacity: 0; transform: translateY(-40%); }
+    20%, 100% { opacity: 0; transform: none; }
   }
   .pf-meta {
     display: grid;
@@ -187,15 +188,26 @@ const words: [string, number][] = [["medo", 1.25], ["procrastinação", 0.7], ["
   .pf-leader .pf-cta { flex: none; }
 
   /* leader on phones: compact, button away from the edge */
-  @container (max-width: 480px) {
+  @container (max-width: 640px) {
     /* set on a descendant: a container's own query never matches the container itself */
-    .pf-leader .pf-txt { --f: 4.9cqw; }
+    .pf-leader .pf-txt { --f: min(4.9cqw, 1.7rem); }
     .pf-leader .pf-in { gap: 12px; max-width: 100%; padding: 8px 18px 8px 12px; }
-    .pf-leader .pf-logo { width: 66px; }
+    .pf-leader .pf-logo { width: clamp(66px, 14cqw, 104px); }
     .pf-leader .pf-txt { min-width: 0; }
     .pf-leader .pf-k { font-size: 0.56rem; }
     .pf-leader .pf-cta { padding: 7px 10px; font-size: 0.66rem; }
     .pf-leader .pf-opt { display: none; }
     .pf-leader .pf-marco { display: none; }
+  }
+  @container (min-width: 481px) and (max-width: 640px) {
+    .pf-leader .pf-in { padding: 8px 28px 8px 24px; }
+    .pf-leader .pf-cta { padding: 9px 15px; font-size: 0.8rem; }
+    .pf-leader .pf-k { font-size: 0.66rem; }
+  }
+  @container (max-width: 340px) {
+    .pf-leader .pf-txt { --f: 4.5cqw; }
+    .pf-leader .pf-in { gap: 8px; padding-right: 14px; }
+    .pf-leader .pf-logo { width: 58px; }
+    .pf-leader .pf-cta { padding: 6px 8px; font-size: 0.6rem; }
   }
 </style>
