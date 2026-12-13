@@ -24,17 +24,19 @@ export function storageUrl(path: string): string {
   return `${SUPABASE.url}/storage/v1/object/public/media/${path.split("/").map(encodeURIComponent).join("/")}`;
 }
 
-/** Resized image through Netlify Image CDN (WebP/AVIF negotiated automatically). */
+// Cloudflare Image Transformations (free: 5,000 unique per month) only work on the
+// custom domain with the feature switched on. Build with PUBLIC_CF_IMAGES=1 then;
+// without it the original file is served.
+const CF_IMAGES = import.meta.env.PUBLIC_CF_IMAGES === "1";
+// onerror=redirect: past the free quota the reader still gets the original photo.
+const resize = (src: string, opts: string) => `/cdn-cgi/image/${opts},onerror=redirect/${src}`;
+
 export function img(path: string | null | undefined, w: number, h?: number, q = 70): string {
   if (!path) return "/og-default.png";
   if (path.startsWith("mock/")) return `/${path}`;
   const src = storageUrl(path);
-  const p = new URLSearchParams({ url: src, w: String(w), q: String(q) });
-  if (h) {
-    p.set("h", String(h));
-    p.set("fit", "cover");
-  }
-  return `/.netlify/images?${p.toString()}`;
+  if (!CF_IMAGES) return src;
+  return resize(src, `width=${w},quality=${q},format=auto${h ? `,height=${h},fit=cover` : ""}`);
 }
 
 /** Crop anchor that keeps the headline balloon of the cover inside the card. */
@@ -62,8 +64,8 @@ export function srcset(path: string | null | undefined, widths: number[], ratio?
 /** Absolute JPEG URL for social previews (WhatsApp/Facebook don't like WebP). */
 export function ogImage(path: string | null | undefined): string {
   if (!path) return absolute("/og-default.png");
-  const p = new URLSearchParams({ url: storageUrl(path), w: "1200", h: "630", fit: "cover", position: "top", fm: "jpg", q: "80" });
-  return absolute(`/.netlify/images?${p.toString()}`);
+  if (!CF_IMAGES) return storageUrl(path);
+  return absolute(resize(storageUrl(path), "width=1200,height=630,fit=cover,gravity=top,format=jpeg,quality=80"));
 }
 
 export function timeAgo(iso: string, now = Date.now()): string {

@@ -14,5 +14,5 @@ ${rows
   )
   .join("\n")}
 </urlset>`;
-  return new Response(xml, { headers: { "Content-Type": "application/xml; charset=utf-8", "Netlify-CDN-Cache-Control": "public, durable, s-maxage=300, stale-while-revalidate=3600", "Netlify-Cache-Tag": "pages" } });
+  return new Response(xml, { headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, s-maxage=300, stale-while-revalidate=3600" } });
 };

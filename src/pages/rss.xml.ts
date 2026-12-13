@@ -24,5 +24,5 @@ export const GET: APIRoute = async () => {
 <atom:link href="${absolute("/rss.xml")}" rel="self" type="application/rss+xml"/>
 ${items}
 </channel></rss>`;
-  return new Response(xml, { headers: { "Content-Type": "application/rss+xml; charset=utf-8", "Netlify-CDN-Cache-Control": "public, durable, s-maxage=300, stale-while-revalidate=3600", "Netlify-Cache-Tag": "pages" } });
+  return new Response(xml, { headers: { "Content-Type": "application/rss+xml; charset=utf-8", "Cache-Control": "public, s-maxage=300, stale-while-revalidate=3600" } });
 };
