@@ -2,6 +2,7 @@
 // Advertising space. While a slot is unsold it promotes the "Anuncie" page;
 // while a campaign is active (src/lib/ads.ts) it shows the campaign banner.
 import { campaign } from "../lib/ads";
+import Icon from "./Icon.astro";
 
 interface Props {
   size?: "leader" | "box" | "inline";
@@ -9,29 +10,32 @@ interface Props {
 const { size = "box" } = Astro.props;
 const dims = { leader: "min(100%, 728px)", box: "300px", inline: "min(100%, 336px)" }[size];
 const h = { leader: "clamp(90px, 22vw, 110px)", box: "250px", inline: "280px" }[size];
-// [word, size factor]: long words shrink so they never run into the photo or the button.
-const words: [string, number][] = [["medo", 1.25], ["procrastinação", 0.7], ["desânimo", 1], ["desculpas", 0.96], ["fracasso", 1]];
+const features = ["Piscina climatizada", "Hidromassagem", "Rooftop com lareira", "Itapecerica da Serra"];
 ---
 <div class="ad-wrap">
   <span class="ad-label">Publicidade</span>
   {campaign ? (
     <a
-      class={`pf pf-${size}`}
+      class={`ov ov-${size}`}
       style={`width:${dims};height:${h}`}
       href={campaign.href}
       target="_blank"
       rel="sponsored noopener"
-      aria-label={`Publicidade: ${campaign.name}, 12 de dezembro, às 16h, em Embu das Artes. Garanta sua vaga.`}
+      aria-label={`Publicidade: ${campaign.name}, espaço para festas e fins de semana em Itapecerica da Serra. Reservar pelo WhatsApp.`}
     >
-      <img class="pf-marco" src="/ads/pontofinal/marco.webp" width="420" height="563" alt="" loading="lazy" decoding="async" />
-      <span class="pf-in">
-        <img class="pf-logo" src="/ads/pontofinal/logo.webp" width="520" height="218" alt="O Ponto Final – Imersão" loading="lazy" decoding="async" />
-        <span class="pf-txt" aria-hidden="true">
-          <span class="pf-k">Ponto final no</span>
-          <span class="pf-rot">{words.map(([w, s], i) => <b style={`--s:${s};animation-delay:${i * 3}s`}>{w}</b>)}</span>
+      <span class="ov-photos">
+        {[1, 2, 3].map((n) => (
+          <img src={`/ads/oliveira/foto${n}.webp`} alt="" loading="lazy" decoding="async" style={`animation-delay:${(n - 1) * 4 - 0.5}s`} />
+        ))}
+        <span class="ov-brand">Oliveira Village</span>
+      </span>
+      <span class="ov-panel">
+        <span class="ov-text" aria-hidden="true">
+          <span class="ov-kicker">Oliveira Village</span>
+          <span class="ov-title">Seu refúgio no meio da mata</span>
+          <span class="ov-rot">{features.map((f, i) => <b style={`animation-delay:${i * 3 - 0.4}s`}>{f}</b>)}</span>
         </span>
-        <span class="pf-meta"><span>Imersão de 4h</span><span>12 de dezembro · 16h</span></span>
-        <span class="pf-cta">Garantir <span class="pf-opt">minha </span>vaga <i aria-hidden="true">→</i></span>
+        <span class="ov-cta"><Icon name="whatsapp" /><span><span class="ov-opt">Reservar no </span>WhatsApp</span></span>
       </span>
     </a>
   ) : (
@@ -48,169 +52,183 @@ const words: [string, number][] = [["medo", 1.25], ["procrastinação", 0.7], ["
     margin: 0 auto;
   }
 
-  /* ---------- Campaign banner: O Ponto Final ---------- */
-  .pf {
-    --ouro: #cf9d35;
-    --ouro-claro: #f2c75a;
-    --f: 8.2cqw; /* base size of the rotating word; each word scales it by --s */
-    position: relative;
-    display: block;
+  /* ---------- Campaign banner: Oliveira Village ---------- */
+  @font-face {
+    font-family: "OV Serif";
+    src: url("/ads/oliveira/fraunces.woff2") format("woff2");
+    font-weight: 600;
+    font-display: swap;
+  }
+  @font-face {
+    font-family: "OV Sans";
+    src: url("/ads/oliveira/manrope.woff2") format("woff2");
+    font-weight: 800;
+    font-display: swap;
+  }
+  .ov {
+    --mata: #16281e;
+    --folha: #a9b98f;
+    --creme: #f5f0e6;
+    display: flex;
+    flex-direction: column;
     overflow: hidden;
     margin: 0 auto;
     border-radius: var(--radius);
-    background:
-      radial-gradient(120% 90% at 88% 8%, rgba(207, 157, 53, 0.42), transparent 55%),
-      radial-gradient(90% 70% at 0% 100%, rgba(207, 157, 53, 0.16), transparent 60%),
-      #0a0a0a;
-    color: #fff;
+    background: var(--mata);
+    color: var(--creme);
+    text-align: left;
     text-decoration: none;
     container-type: inline-size;
-    box-shadow: inset 0 0 0 1px rgba(207, 157, 53, 0.35);
     -webkit-tap-highlight-color: transparent;
   }
-  .pf-marco {
-    position: absolute;
-    right: -10px;
-    bottom: 0;
-    height: 80%;
-    width: auto;
-    pointer-events: none;
+  .ov:focus-visible {
+    outline: 3px solid var(--folha);
+    outline-offset: 2px;
   }
-  /* box / inline: logo, word, details and button spread evenly top to bottom */
-  .pf-in {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    justify-content: space-between;
-    height: 100%;
-    padding: 14px 0 14px 16px;
-    max-width: 66%;
-  }
-  .pf-logo {
-    width: 108px;
-    height: auto;
-  }
-  .pf-txt {
-    display: grid;
-    gap: 3px;
-  }
-  .pf-k {
-    font: 500 0.68rem/1 var(--display);
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: #e9e2d2;
-  }
-  .pf-rot {
+  .ov-photos {
     position: relative;
     display: block;
-    height: calc(var(--f) * 1.25);
-    font: 700 var(--f) / 1 var(--display);
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .ov-photos img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 62%;
+    opacity: 0;
+    animation: ov-slide 12s infinite;
+  }
+  .ov-photos img:first-child {
+    opacity: 1;
+    object-position: 50% 52%; /* pool photo: keep the whole pool in frame */
+  }
+  @keyframes ov-slide {
+    0% { opacity: 0; transform: scale(1); }
+    4%, 33% { opacity: 1; }
+    37% { opacity: 0; transform: scale(1.09); }
+    100% { opacity: 0; transform: scale(1.09); }
+  }
+  .ov-brand {
+    position: absolute;
+    left: 8px;
+    top: 8px;
+    padding: 4px 9px 5px;
+    border-radius: 999px;
+    background: rgba(22, 40, 30, 0.86);
+    font: 600 0.82rem/1.1 "OV Serif", Georgia, serif;
+  }
+  .ov-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 9px 12px 11px;
+  }
+  .ov-text {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .ov-kicker {
+    display: none;
+  }
+  .ov-title {
+    font: 600 1.02rem/1.15 "OV Serif", Georgia, serif;
+  }
+  .ov-rot {
+    position: relative;
+    display: block;
+    height: 0.9rem;
+    font: 800 0.66rem/0.9rem "OV Sans", var(--ui);
+    letter-spacing: 0.12em;
     text-transform: uppercase;
-    color: var(--ouro-claro);
+    color: var(--folha);
     white-space: nowrap;
   }
-  .pf-rot b {
+  .ov-rot b {
     position: absolute;
     left: 0;
     top: 0;
-    font-size: calc(var(--f) * var(--s));
-    font-weight: 700;
-    line-height: 1;
+    font-weight: 800;
     opacity: 0;
-    animation: pf-troca 15s infinite;
+    animation: ov-troca 12s infinite;
   }
-  .pf-rot b:first-child {
+  .ov-rot b:first-child {
     opacity: 1;
   }
-  @keyframes pf-troca {
-    /* enters from below, leaves by fading in place: it never travels into the line above */
-    0% { opacity: 0; transform: translateY(30%); }
-    3%, 17% { opacity: 1; transform: none; }
-    20%, 100% { opacity: 0; transform: none; }
+  @keyframes ov-troca {
+    0% { opacity: 0; transform: translateY(45%); }
+    3.5%, 22% { opacity: 1; transform: none; }
+    25%, 100% { opacity: 0; transform: none; }
   }
-  .pf-meta {
-    display: grid;
-    gap: 2px;
-    font: 500 0.72rem/1.2 var(--ui);
-    color: #cfc7b4;
-  }
-  .pf-cta {
-    display: inline-flex;
+  .ov-cta {
+    display: flex;
     align-items: center;
-    gap: 6px;
-    padding: 8px 13px;
+    justify-content: center;
+    gap: 7px;
+    height: 34px;
     border-radius: 999px;
-    background: linear-gradient(180deg, var(--ouro-claro), var(--ouro));
-    color: #141006;
-    font: 700 0.76rem/1 var(--display);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    background: #1c8c45;
+    color: #fff;
+    font: 800 0.82rem/1 "OV Sans", var(--ui);
     white-space: nowrap;
-    animation: pf-pulso 2.6s ease-in-out infinite;
+    animation: ov-pulso 2.4s ease-in-out infinite;
   }
-  .pf-cta i {
-    font-style: normal;
-    transition: transform 0.2s;
+  .ov-cta :global(svg) {
+    width: 17px;
+    height: 17px;
+    flex: none;
   }
-  .pf:hover .pf-cta i,
-  .pf:focus-visible .pf-cta i {
-    transform: translateX(3px);
-  }
-  .pf:focus-visible {
-    outline: 3px solid var(--ouro-claro);
-    outline-offset: 2px;
-  }
-  @keyframes pf-pulso {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(242, 199, 90, 0); }
-    50% { box-shadow: 0 0 0 5px rgba(242, 199, 90, 0.28); }
+  @keyframes ov-pulso {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(37, 211, 102, 0); }
+    50% { box-shadow: 0 0 0 4px rgba(37, 211, 102, 0.35); }
   }
 
-  /* squares: bigger photo, so the head sits near the top instead of leaving empty space above it */
-  .pf-box .pf-marco,
-  .pf-inline .pf-marco { height: 97%; right: -14px; }
-  .pf-inline .pf-logo { width: 122px; }
-  .pf-inline .pf-in { padding: 16px 0 16px 18px; }
-  .pf-inline .pf-meta { font-size: 0.78rem; }
-  .pf-inline .pf-cta { font-size: 0.8rem; }
+  .ov-inline .ov-title { font-size: 1.14rem; }
+  .ov-inline .ov-cta { height: 38px; font-size: 0.9rem; }
 
-  /* leader (728 x ~100): one row, no details line, evenly spread */
-  .pf-leader { --f: 1.8rem; }
-  .pf-leader .pf-marco { height: 112%; right: 0; bottom: -8px; }
-  .pf-leader .pf-in {
+  /* leader 728x~100: photo | text | button */
+  .ov-leader { flex-direction: row; align-items: stretch; }
+  .ov-leader .ov-photos { flex: 0 0 25%; }
+  .ov-leader .ov-brand { display: none; }
+  .ov-leader .ov-panel {
+    flex: 1;
+    min-width: 0;
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
-    max-width: 84%;
-    padding: 8px 20px 8px 22px;
+    gap: 14px;
+    padding: 8px 20px 8px 18px;
   }
-  .pf-leader .pf-logo { width: 122px; flex: none; }
-  .pf-leader .pf-txt { min-width: 11.5rem; }
-  .pf-leader .pf-meta { display: none; }
-  .pf-leader .pf-cta { flex: none; }
+  .ov-leader .ov-text { gap: 6px; min-width: 0; }
+  .ov-leader .ov-kicker {
+    display: block;
+    font: 600 0.8rem/1 "OV Serif", Georgia, serif;
+    color: var(--folha);
+  }
+  .ov-leader .ov-title { font-size: 1.14rem; white-space: nowrap; }
+  .ov-leader .ov-cta { flex: none; padding: 0 16px; height: 40px; }
 
-  /* leader on phones: compact, button away from the edge */
   @container (max-width: 640px) {
-    /* set on a descendant: a container's own query never matches the container itself */
-    .pf-leader .pf-txt { --f: min(4.9cqw, 1.7rem); }
-    .pf-leader .pf-in { gap: 12px; max-width: 100%; padding: 8px 18px 8px 12px; }
-    .pf-leader .pf-logo { width: clamp(66px, 14cqw, 104px); }
-    .pf-leader .pf-txt { min-width: 0; }
-    .pf-leader .pf-k { font-size: 0.56rem; }
-    .pf-leader .pf-cta { padding: 7px 10px; font-size: 0.66rem; }
-    .pf-leader .pf-opt { display: none; }
-    .pf-leader .pf-marco { display: none; }
+    .ov-leader .ov-photos { flex-basis: 24%; }
+    .ov-leader .ov-panel { gap: 8px; padding: 6px 12px 6px 10px; }
+    .ov-leader .ov-text { gap: 4px; }
+    .ov-leader .ov-kicker { font-size: 0.68rem; }
+    .ov-leader .ov-title { font-size: 0.9rem; white-space: normal; }
+    .ov-leader .ov-rot { display: none; }
+    /* longer, thinner button fills the space next to the text */
+    .ov-leader .ov-text { flex: 0 0 6.6rem; }
+    .ov-leader .ov-cta { flex: 1 1 0; max-width: 170px; padding: 0 8px; height: 28px; font-size: 0.74rem; gap: 5px; }
+    .ov-leader .ov-cta :global(svg) { width: 14px; height: 14px; }
+    .ov-leader .ov-opt { display: none; }
   }
-  @container (min-width: 481px) and (max-width: 640px) {
-    .pf-leader .pf-in { padding: 8px 28px 8px 24px; }
-    .pf-leader .pf-cta { padding: 9px 15px; font-size: 0.8rem; }
-    .pf-leader .pf-k { font-size: 0.66rem; }
-  }
-  @container (max-width: 340px) {
-    .pf-leader .pf-txt { --f: 4.5cqw; }
-    .pf-leader .pf-in { gap: 8px; padding-right: 14px; }
-    .pf-leader .pf-logo { width: 58px; }
-    .pf-leader .pf-cta { padding: 6px 8px; font-size: 0.6rem; }
+  @container (max-width: 320px) {
+    .ov-leader .ov-panel { gap: 6px; padding: 6px 8px; }
+    .ov-leader .ov-title { font-size: 0.82rem; }
+    .ov-leader .ov-text { flex-basis: 5.9rem; }
+    .ov-leader .ov-cta { font-size: 0.68rem; }
   }
 </style>
