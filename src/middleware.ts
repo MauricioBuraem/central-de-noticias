@@ -1,4 +1,5 @@
 import { defineMiddleware } from "astro:middleware";
+import { SUPABASE } from "./lib/config";
 
 // Pages are rendered on demand from the database and kept for a short while in
 // Cloudflare's edge cache (only on the custom domain; a no-op elsewhere). The
@@ -9,6 +10,22 @@ const HEADER_EXTRAS: Record<string, string> = {
   "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
 };
 
+function legacyImage(url: URL): Response {
+  const p = url.searchParams;
+  const src = p.get("url") ?? "";
+  if (!src.startsWith(`${SUPABASE.url}/storage/v1/object/public/`)) return new Response("not found", { status: 404 });
+  const n = (k: string) => Math.min(2000, Number(p.get(k)) || 0);
+  const opts = [
+    n("w") && `width=${n("w")}`,
+    n("h") && `height=${n("h")}`,
+    p.get("fit") === "cover" && "fit=cover",
+    n("q") && `quality=${Math.min(100, n("q"))}`,
+    // Cloudflare has no PNG output; JPEG serves both callers.
+    p.has("fm") ? "format=jpeg" : "format=auto",
+  ].filter(Boolean);
+  return Response.redirect(`${url.origin}/cdn-cgi/image/${opts.join(",")}/${src}`, 302);
+}
+
 export const onRequest = defineMiddleware(async (ctx, next) => {
   if (ctx.url.hostname.startsWith("www.")) {
     const to = new URL(ctx.url);
@@ -16,6 +33,9 @@ export const onRequest = defineMiddleware(async (ctx, next) => {
     return Response.redirect(to.toString(), 301);
   }
   const path = ctx.url.pathname;
+  // The Supabase functions (push image, cover thumbnail) still ask for Netlify's
+  // image address; answer it with the Cloudflare equivalent. Only our own photos.
+  if (path === "/.netlify/images") return legacyImage(ctx.url);
   const cacheable = ctx.request.method === "GET" && !path.startsWith("/api/");
   // caches.default only exists on the Workers runtime (not in `astro dev`).
   const cache: Cache | undefined = (globalThis as any).caches?.default;
