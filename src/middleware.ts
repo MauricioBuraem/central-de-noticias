@@ -10,6 +10,11 @@ const HEADER_EXTRAS: Record<string, string> = {
 };
 
 export const onRequest = defineMiddleware(async (ctx, next) => {
+  if (ctx.url.hostname.startsWith("www.")) {
+    const to = new URL(ctx.url);
+    to.hostname = to.hostname.slice(4);
+    return Response.redirect(to.toString(), 301);
+  }
   const path = ctx.url.pathname;
   const cacheable = ctx.request.method === "GET" && !path.startsWith("/api/");
   // caches.default only exists on the Workers runtime (not in `astro dev`).
