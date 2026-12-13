@@ -1,7 +1,0 @@
-User-agent: *
-Allow: /
-Disallow: /api/
-Disallow: /busca
-
-Sitemap: https://centraldenoticias24h.com/sitemap.xml
-Sitemap: https://centraldenoticias24h.com/news-sitemap.xml
