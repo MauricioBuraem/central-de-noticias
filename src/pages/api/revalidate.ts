@@ -1,5 +1,4 @@
 import type { APIRoute } from "astro";
-import { purgeCache } from "@netlify/functions";
 import { bySlug } from "../../lib/db";
 import { absolute, postPath } from "../../lib/format";
 
@@ -24,19 +23,15 @@ async function pingIndexNow(slug: unknown) {
 }
 
 // Called by the database (pg_net) whenever a post is created or changed.
-// Purges the CDN copy of every page so readers see the new story immediately.
+// Pages expire from the edge cache in 2 minutes (see middleware), so this only
+// tells search engines about the new story.
 export const POST: APIRoute = async ({ request }) => {
   const expected = process.env.REVALIDATE_SECRET ?? import.meta.env.REVALIDATE_SECRET;
   if (!expected || request.headers.get("x-revalidate-secret") !== expected) {
     return new Response("unauthorized", { status: 401 });
   }
-  try {
-    await purgeCache({ tags: ["pages"] });
-  } catch (e) {
-    return new Response(`purge failed: ${e}`, { status: 502 });
-  }
-  // Best effort: a failed ping must not fail the cache purge.
+  // Best effort: a failed ping must not fail the request.
   const body = await request.json().catch(() => ({}));
   await pingIndexNow(body?.slug).catch(() => {});
-  return new Response(JSON.stringify({ ok: true, purged: "pages" }), { status: 202, headers: { "Content-Type": "application/json" } });
+  return new Response(JSON.stringify({ ok: true, purged: "expires" }), { status: 202, headers: { "Content-Type": "application/json" } });
 };
